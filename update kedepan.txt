@@ -1,0 +1,35 @@
+jagnan buat kode (mode hemat token) jawab dengan pendet dan tepat, jika saya deploy ke server dan banyak dipakai orang, apakah youtube memblokir ip server saya dan gagal download? apakah ada solusi?
+
+
+Ya, YouTube pasti akan memblokir IP server Anda (terutama IP datacenter seperti AWS, DigitalOcean, GCP, dll.) jika traffic tinggi. YouTube menggunakan sistem proteksi rate-limiting ketat yang akan memicu error HTTP 403 Forbidden atau meminta verifikasi CAPTCHA.
+
+Solusi Terbaik & Paling Efektif:
+Gunakan Proxy Residensial Berputar (Rotating Residential Proxies):
+
+Cara kerja: Beli layanan proxy residensial (seperti Webshare, Smartproxy, atau Bright Data) dan pasang ke perintah yt-dlp menggunakan opsi --proxy. IP akan berganti setiap kali ada request unduhan baru sehingga YouTube mendeteksinya sebagai traffic dari pengguna rumahan biasa.
+Rotasi IPv6 (Subnet /64):
+
+Cara kerja: Jika server Anda memiliki subnet IPv6 /64 (biasanya murah/gratis di VPS), Anda bisa mengonfigurasi yt-dlp dengan parameter --source-address untuk merotasi jutaan alamat IPv6 acak dari subnet tersebut agar terhindar dari blokir IP tunggal.
+Gunakan Cookies YouTube (--cookies):
+
+Cara kerja: Ekspor cookies dari akun YouTube aktif Anda ke dalam file .txt di server, lalu jalankan yt-dlp dengan opsi --cookies. Ini membuat request download terdeteksi sebagai pengguna resmi yang masuk (login).
+Rekomendasi Utama: Kombinasi antara IPv6 Rotation (gratis/murah) dan Rotating Proxy (paling aman untuk skala bisnis besar).
+
+5:07 PM
+jagnan buat kode (mode hemat token) jawab dengan pendet dan tepat, jika server saya hanya 1vcpu dan 2ram gb apakah kuat untuk didatangi 100 orang sekaligus download, berapa maksinal? apakah bagus pakai sistem atrian, ada saran?
+
+
+Tidak kuat. Spesifikasi 1 vCPU & 2 GB RAM akan langsung crash (OOM/CPU 100%) jika melayani 100 orang yang mengunduh sekaligus. Proses konversi audio ke MP3 320kbps menggunakan FFmpeg sangat rakus CPU.
+
+1. Kapasitas Maksimal Tanpa Crash
+Maksimal: 2 hingga 3 proses unduhan/konversi aktif secara bersamaan. Lebih dari itu, server akan freeze atau mati.
+2. Apakah Bagus Pakai Sistem Antrean (Queue)?
+Sangat bagus dan WAJIB. Tanpa sistem antrean, server Anda akan langsung tumbang di hari pertama rilis.
+
+3. Saran & Solusi Praktis
+Terapkan Sistem Antrean (Queue):
+Gunakan library antrean seperti BullMQ (berbasis Redis) atau antrean memori sederhana dalam Node.js.
+Batasi jumlah proses konversi aktif maksimal 2 saja. Pengguna lain akan dimasukkan ke status antrean (misal: "Antrean Anda: #5. Mohon tunggu...").
+Upgrade Server: Jika ingin melayani traffic publik yang ramai secara lancar tanpa antrean panjang, minimal gunakan VPS dengan 4 vCPU & 8 GB RAM.
+Pembersihan Otomatis: Pastikan file temporer langsung dihapus setelah diunduh agar penyimpanan server tidak penuh.
+5:09 PM
